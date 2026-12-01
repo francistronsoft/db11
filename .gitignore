@@ -9,3 +9,5 @@ work/
 *.env.local
 *token*
 *secret*
+__pycache__/
+*.pyc

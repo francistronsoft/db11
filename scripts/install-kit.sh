@@ -96,7 +96,9 @@ ln -sfn "$node_target/bin/npx" /usr/local/bin/npx
 
 systemctl enable --now docker
 if [ "$OFFLINE" = true ]; then
-  gzip -dc "$ROOT_DIR/images/tronfire-images.tar.gz" | docker load
+  for image_archive in "$ROOT_DIR"/images/*.tar.gz; do
+    gzip -dc "$image_archive" | docker load
+  done
   export TRONSOFTOS_OFFLINE=true
   export FIREBIRD_PACKAGE_SHA256="$(awk '$2 ~ /FirebirdCS-/ {print $1}' "$ROOT_DIR/FIREBIRD_ASSETS.sha256")"
   export FIREBIRD_TEMPLATE_SHA256="$(awk '$2 ~ /template.fdb/ {print $1}' "$ROOT_DIR/FIREBIRD_ASSETS.sha256")"

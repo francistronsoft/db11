@@ -1,0 +1,10 @@
+nginx:1.30.6-alpine
+ghcr.io/tronsoft-solucoes/ts-restaurant:main
+ghcr.io/tronsoft-solucoes/tron-comanda:main
+ghcr.io/tronsoft-solucoes/tscardapio-lite:main
+ghcr.io/tronsoft-solucoes/tsretaguarda-web-lite-api:main
+ghcr.io/tronsoft-solucoes/retaguarda-web-nextjs:main
+ghcr.io/tronsoft-solucoes/tsgerente-web-api:main
+ghcr.io/tronsoft-solucoes/tsgerente-web-nextjs:main
+ghcr.io/tronsoft-solucoes/kds-web:main
+ghcr.io/tronsoft-solucoes/tron-bi:main

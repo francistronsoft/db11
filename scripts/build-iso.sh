@@ -14,15 +14,25 @@ bash "$kit/scripts/verify-kit.sh"
 mkdir -p "$(dirname "$output")"
 temporary=$(mktemp -d)
 trap 'rm -rf -- "$temporary"' EXIT
-for file in isolinux/txt.cfg boot/grub/grub.cfg md5sum.txt; do
+for file in isolinux/txt.cfg isolinux/menu.cfg boot/grub/grub.cfg md5sum.txt; do
   mkdir -p "$temporary/$(dirname "$file")"
   xorriso -osirrox on -indev "$base_iso" -extract "/$file" "$temporary/$file"
   chmod u+w "$temporary/$file"
 done
-cat "$ROOT_DIR/iso/isolinux-entry.cfg" >> "$temporary/isolinux/txt.cfg"
-cat "$ROOT_DIR/iso/grub-entry.cfg" >> "$temporary/boot/grub/grub.cfg"
-awk '$2 != "./isolinux/txt.cfg" && $2 != "./boot/grub/grub.cfg" && $2 != "./md5sum.txt"' "$temporary/md5sum.txt" > "$temporary/md5sum.new"
-for file in isolinux/txt.cfg boot/grub/grub.cfg; do
+sed "s/@KIT_VERSION@/$KIT_VERSION/g" "$ROOT_DIR/iso/isolinux-entry.cfg" > "$temporary/isolinux/txt.cfg"
+cat > "$temporary/isolinux/menu.cfg" <<EOF
+menu title TronSoftOS $KIT_VERSION - Debian 11
+include stdmenu.cfg
+include txt.cfg
+default tronsoftos-offline
+timeout 0
+EOF
+# Preserve the stock EFI initialization, replacing all menu entries and submenus.
+awk '/^[[:space:]]*(menuentry|submenu)[[:space:]]/ {exit} {print}' "$temporary/boot/grub/grub.cfg" > "$temporary/grub-prefix.cfg"
+cat "$temporary/grub-prefix.cfg" > "$temporary/boot/grub/grub.cfg"
+sed "s/@KIT_VERSION@/$KIT_VERSION/g" "$ROOT_DIR/iso/grub-entry.cfg" >> "$temporary/boot/grub/grub.cfg"
+awk '$2 != "./isolinux/txt.cfg" && $2 != "./isolinux/menu.cfg" && $2 != "./boot/grub/grub.cfg" && $2 != "./md5sum.txt"' "$temporary/md5sum.txt" > "$temporary/md5sum.new"
+for file in isolinux/txt.cfg isolinux/menu.cfg boot/grub/grub.cfg; do
   printf '%s  ./%s\n' "$(md5sum "$temporary/$file" | cut -d' ' -f1)" "$file" >> "$temporary/md5sum.new"
 done
 (
@@ -38,6 +48,7 @@ xorriso -indev "$base_iso" -outdev "$output" \
   -map "$ROOT_DIR/iso/INSTALAR.txt" /tronsoftos/INSTALAR.txt \
   -map "$ROOT_DIR/iso/instalar" /tronsoftos/instalar \
   -map "$temporary/isolinux/txt.cfg" /isolinux/txt.cfg \
+  -map "$temporary/isolinux/menu.cfg" /isolinux/menu.cfg \
   -map "$temporary/boot/grub/grub.cfg" /boot/grub/grub.cfg \
   -map "$temporary/md5sum.new" /md5sum.txt \
   -boot_image any replay -commit -end

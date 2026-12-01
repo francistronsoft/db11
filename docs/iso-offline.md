@@ -1,6 +1,6 @@
 # ISO offline Debian 11 / TronSoftOS
 
-Empacotamento 0.1.5, com TronSoftOS 0.1.136. Inclui validacao de extensao antes
+Empacotamento 0.1.6, com TronSoftOS 0.1.150. Inclui validacao de extensao antes
 da reserva de restauracao e liberacao segura da reserva em falha do upload.
 Arquivos .001 continuam nao suportados: use backup completo GBK/FBK (ou gzip).
 Os pacotes e ISOs anteriores nao sao modificados retroativamente.
@@ -15,7 +15,13 @@ Os pacotes e ISOs anteriores nao sao modificados retroativamente.
 - Imagens prontas de backend, worker, PostgreSQL e Redis, carregadas localmente.
 - Metadados Git para atualizacoes futuras pelo painel.
 
-TronComanda, Retaguarda, Gerente, KDS e credenciais privadas NAO sao incluidos.
+O perfil privado inclui as imagens main do TronComanda, Retaguarda, Gerente,
+KDS, cardapio e BI. Elas sao carregadas no Docker durante `instalar`, mas os
+aplicativos continuam opcionais e sao habilitados posteriormente pelo painel.
+Instalar usa as imagens locais; Atualizar continua exigindo acesso ao registro.
+As credenciais GHCR locais sao incluidas somente quando o gerador recebe
+`INSTALLER_SECRETS_FILE`. O arquivo usa modo 0600 e nunca entra no Git.
+Uma ISO marcada PRIVATE contem credenciais e deve ser distribuida de forma privada.
 Cloudflare, GDrive e Central dependem de internet para operar e ficam para depois.
 
 ## Gerar
@@ -23,20 +29,26 @@ Cloudflare, GDrive e Central dependem de internet para operar e ficam para depoi
 Em Linux amd64 com Docker e internet durante a geracao:
 
 ```bash
-BUILD_OFFLINE=true bash scripts/build-kit.sh
-bash scripts/build-iso.sh /caminho/debian-11.11.0-amd64-DVD-1.iso work/db11-kit-0.1.5-amd64
+BUILD_OFFLINE=true INCLUDE_APPLICATION_IMAGES=true \
+  FIREBIRD_ASSETS_DIR=/caminho/arquivos-firebird-locais \
+  INSTALLER_SECRETS_FILE=/caminho/privado/installer-secrets.env bash scripts/build-kit.sh
+bash scripts/build-iso.sh /caminho/debian-11.11.0-amd64-DVD-1.iso work/db11-kit-0.1.6-amd64
 ```
 
-O gerador requer dpkg-scanpackages (dpkg-dev), xorriso e espaco suficiente para
+O gerador requer Python 3, dpkg-scanpackages (dpkg-dev), xorriso e espaco suficiente para
 imagens Docker, kit e ISO. Nao confundir o pacote normal com o pacote OFFLINE.
+O diretorio FIREBIRD_ASSETS_DIR fornece o instalador e template locais, evitando
+dependencia do Bitrix tambem durante a geracao. Para obter imagens privadas,
+o Docker do ambiente de geracao precisa estar autenticado no GHCR.
 O workflow build-offline-core executa a geracao e publica artefatos temporarios.
 
 ## Instalar
 
 Grave a ISO em pendrive (recomendado 16 GB), escolha o menu TronSoftOS offline
-e instale o Debian normalmente. Disco, particionamento e senhas continuam
+e instale o Debian normalmente. Esse e o unico item dos menus BIOS e UEFI,
+identificado com a versao 0.1.6. Disco, particionamento e senhas continuam
 sob confirmacao do tecnico; a ISO nao predefine uma senha universal nem apaga
-discos automaticamente. Os menus BIOS e UEFI originais sao preservados.
+discos automaticamente. As estruturas de boot hibrido BIOS e UEFI sao preservadas.
 
 Depois do primeiro boot, entre como root e execute:
 

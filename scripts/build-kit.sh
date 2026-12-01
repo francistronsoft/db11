@@ -13,6 +13,7 @@ STAGE_DIR="$WORK_DIR/db11-kit-${KIT_VERSION}-amd64"
 ARCHIVE="$OUTPUT_DIR/db11-kit-${KIT_VERSION}-amd64.tar.gz"
 
 required_commands=(curl docker git sha256sum tar)
+if [ -n "${INSTALLER_SECRETS_FILE:-}" ]; then required_commands+=(python3); fi
 for command_name in "${required_commands[@]}"; do
   command -v "$command_name" >/dev/null 2>&1 || {
     echo "Comando obrigatorio ausente: $command_name" >&2
@@ -125,6 +126,12 @@ cp "$ROOT_DIR/scripts/verify-kit.sh" "$STAGE_DIR/scripts/verify-kit.sh"
 cp "$ROOT_DIR/scripts/initialize-app-git.sh" "$STAGE_DIR/scripts/initialize-app-git.sh"
 cp "$ROOT_DIR/docs/provocateur.md" "$STAGE_DIR/README-PROVOCATEUR.md"
 chmod +x "$STAGE_DIR/scripts/"*.sh
+
+if [ -n "${INSTALLER_SECRETS_FILE:-}" ]; then
+  python3 "$ROOT_DIR/scripts/package-private-credentials.py" \
+    "$INSTALLER_SECRETS_FILE" "$STAGE_DIR/app/tronsoftos/config/installer-secrets.env"
+  printf 'private-registry-credentials\n' > "$STAGE_DIR/PRIVATE"
+fi
 
 echo "[6/6] Gerando checksums e arquivo final..."
 if [ "${BUILD_OFFLINE:-false}" = true ]; then
