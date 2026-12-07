@@ -26,7 +26,7 @@ grep -q 'sha256sum "$(basename "$ARCHIVE")"' "$ROOT_DIR/scripts/build-kit.sh"
 grep -q 'Nao execute pelo clone do Git' "$ROOT_DIR/scripts/install-kit.sh"
 . "$ROOT_DIR/config/versions.env"
 test "$(cat "$ROOT_DIR/VERSION")" = "$KIT_VERSION"
-grep -q 'e97685b173c87d5d212d439c1b337a262f4d067d' "$ROOT_DIR/config/versions.env"
+grep -q 'e1db5686955e72bf4e30edacfd79ef4d302a7db5' "$ROOT_DIR/config/versions.env"
 test "$NODE_VERSION" = 22.23.4
 test "$NODE_SHA256" = 1805bcd35e6815559bd2eb97db438d3fdb0eb3a5e6a977b7c1badca76337e9ce
 grep -q 'node:${NODE_VERSION}-bookworm-slim' "$ROOT_DIR/scripts/build-kit.sh"
